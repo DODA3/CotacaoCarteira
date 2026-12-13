@@ -295,8 +295,7 @@
       <div class="field">
         <label for="inClasse">Classe (ativo novo)</label>
         <select id="inClasse">
-          <option value="AUTO">Auto (final 11 = FII)</option>
-          <option value="ACAO">Ação / Unit</option>
+          <option value="ACAO" selected>Ação</option>
           <option value="FII">FII</option>
         </select>
       </div>
@@ -1257,7 +1256,7 @@
     if (!state.fiisMeta[ativo] && !state.acoesMeta[ativo]) {
       const quotePrice = lastQuoteMap && lastQuoteMap.get(ativo);
       const precoInicial = quotePrice > 0 ? quotePrice : (preco || 0);
-      const ehFii = classe === 'FII' || (classe === 'AUTO' && ativo.endsWith('11'));
+      const ehFii = classe === 'FII';
       if (ehFii) state.fiisMeta[ativo] = { setor: 'FII-OUTROS', preco: precoInicial, proventos: 0 };
       else state.acoesMeta[ativo] = { preco: precoInicial, proventos: 0, pctLucro: 1, mediaLucro: 1000 };
     }
