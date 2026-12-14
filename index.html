@@ -415,7 +415,7 @@
     <div class="kpi-row" id="kpiGeral"></div>
     <div class="grid-2">
       <div class="card">
-        <div class="card-head"><span class="card-title">Alocação por Classe e Setor</span></div>
+        <div class="card-head"><span class="card-title">Alocação por Classe</span></div>
         <div class="chart-box"><canvas id="chartAlocacao"></canvas></div>
       </div>
       <div class="card">
@@ -10199,9 +10199,9 @@
    "obs": ""
   }
  ],
- "exportadoEm": "2026-12-13T22:33:50.668Z",
- "salvoEm": "2026-12-13T22:33:50.668Z",
- "cotacoesEm": "2026-12-13T21:21:13.130Z",
+ "exportadoEm": "2026-12-14T00:08:51.358Z",
+ "salvoEm": "2026-12-14T00:08:51.358Z",
+ "cotacoesEm": "2026-12-13T23:47:19.507Z",
  "tesouroMeta": {
   "IPCA 2040+": {
    "preco": 1868.3
@@ -10209,7 +10209,7 @@
  },
  "criptoMeta": {
   "BTC": {
-   "preco": 275423.6775
+   "preco": 274108.2078
   }
  }
 }
@@ -11147,7 +11147,8 @@
 
     const setorMap = {};
     if (totalMercadoAcoes > 0) setorMap['Ações'] = totalMercadoAcoes;
-    fiis.forEach((f) => { if (f.valorMercado > 0) setorMap[f.setor] = (setorMap[f.setor] || 0) + f.valorMercado; });
+    const totalFiisValor = fiis.reduce((s, f) => s + (f.valorMercado > 0 ? f.valorMercado : 0), 0);
+    if (totalFiisValor > 0) setorMap['FIIs'] = totalFiisValor;
     if (totalMercadoTesouro > 0) setorMap['Tesouro Direto'] = totalMercadoTesouro;
     if (totalMercadoCripto > 0) setorMap['Cripto (BTC)'] = totalMercadoCripto;
 
