@@ -11152,13 +11152,56 @@
     if (totalMercadoTesouro > 0) setorMap['Tesouro Direto'] = totalMercadoTesouro;
     if (totalMercadoCripto > 0) setorMap['Cripto (BTC)'] = totalMercadoCripto;
 
+    const alocLabels = Object.keys(setorMap);
+    const alocValues = Object.values(setorMap);
+    const alocTotal = alocValues.reduce((a, b) => a + b, 0);
+    const alocPct = (v) => alocTotal > 0 ? fmtPct(v / alocTotal) : '—';
+
+    const pctLabelPlugin = {
+      id: 'pctLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        const data = chart.data.datasets[0].data;
+        const total = data.reduce((a, b) => a + b, 0);
+        if (!(total > 0)) return;
+        ctx.save();
+        ctx.font = '600 12px "Plus Jakarta Sans", "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0f172a';
+        meta.data.forEach((arc, i) => {
+          const frac = data[i] / total;
+          if (frac < 0.04) return; // fatias muito pequenas: percentual fica só na legenda/tooltip
+          const r = (arc.innerRadius + arc.outerRadius) / 2;
+          const a = (arc.startAngle + arc.endAngle) / 2;
+          ctx.fillText((frac * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%', arc.x + Math.cos(a) * r, arc.y + Math.sin(a) * r);
+        });
+        ctx.restore();
+      }
+    };
+
     makeChart('chartAlocacao', {
       type: 'doughnut',
       data: {
-        labels: Object.keys(setorMap),
-        datasets: [{ data: Object.values(setorMap), backgroundColor: palette, borderColor: '#2f394b', borderWidth: 2, hoverOffset: 6 }]
+        labels: alocLabels,
+        datasets: [{ data: alocValues, backgroundColor: palette, borderColor: '#2f394b', borderWidth: 2, hoverOffset: 6 }]
       },
-      options: { cutout: '62%', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#f1f5f9', usePointStyle: true, padding: 14 } } } }
+      plugins: [pctLabelPlugin],
+      options: {
+        cutout: '58%', responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: {
+              color: '#f1f5f9', usePointStyle: true, padding: 14
+            }
+          },
+          tooltip: {
+            callbacks: { label: (c) => ' ' + c.label + ': ' + fmtBRL(c.parsed) + ' (' + alocPct(c.parsed) + ')' }
+          }
+        }
+      }
     });
 
     const byYear = {};
